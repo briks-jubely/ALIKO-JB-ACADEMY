@@ -56,12 +56,13 @@ Storage: `courses/{courseId}/{fileName}` holds uploaded course files (max 50 MB 
 
 ## Deployment (GitHub Actions)
 
-`.github/workflows/firebase-hosting-merge.yml` builds and deploys on every push to `main`.
-Add these repository secrets before relying on it:
+`.github/workflows/firebase-hosting-merge.yml` builds the app and deploys on every push to `main`.
+Configure these repository settings first (Settings -> Secrets and variables -> Actions):
 
-- `FIREBASE_SERVICE_ACCOUNT` - JSON key of a service account with Firebase Hosting admin,
-  Firebase Rules admin and Cloud Datastore index admin roles.
-- `FIREBASE_PROJECT_ID` - the target Firebase project id.
+- Variable `ALIKO_ACADEMY_DEPLOY` = `true`
+- Variable `ALIKO_ACADEMY_PROJECT_ID` = target Firebase project id
+- Secret `FIREBASE_SERVICE_ACCOUNT` = JSON key of a service account with Firebase Hosting admin,
+  Firebase Rules admin and Cloud Datastore index admin roles
 
-Pull requests are built by `firebase-hosting-pull-request.yml` and receive a preview channel
-when the same secrets exist.
+Until they exist, only the build check runs. Pull requests are built by
+`firebase-hosting-pull-request.yml` and receive a preview channel when the same settings exist.

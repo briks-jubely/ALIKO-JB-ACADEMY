@@ -1,5 +1,5 @@
 # Verifies the Vite build on pull requests and publishes a Hosting preview
-# channel when the Firebase project secrets are available.
+# channel when the Academy deploy variables and secret are configured.
 
 name: Deploy to Firebase Hosting on PR
 
@@ -23,9 +23,9 @@ jobs:
       - run: npm ci && npm run build
 
       - name: Deploy preview channel
-        if: ${{ secrets.FIREBASE_PROJECT_ID != '' && secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        if: ${{ vars.ALIKO_ACADEMY_DEPLOY == 'true' && vars.ALIKO_ACADEMY_PROJECT_ID != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0.11.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          projectId: ${{ vars.ALIKO_ACADEMY_PROJECT_ID }}

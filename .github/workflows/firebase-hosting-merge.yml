@@ -1,12 +1,12 @@
 # Runs on every push to main: installs dependencies, builds the Vite app and
 # publishes dist/ to Firebase Hosting.
 #
-# The Academy project is deployed to its own Firebase project. Add the two
-# repository secrets in GitHub (Settings -> Secrets and variables -> Actions):
-#   FIREBASE_SERVICE_ACCOUNT        service account JSON (Firebase Hosting + Rules admin)
-#   FIREBASE_PROJECT_ID             Firebase project id for the Academy app
-# Until both secrets are set, the deploy step is skipped and only the build is
-# verified.
+# The Academy project is deployed to its own Firebase project. Add these
+# repository variables/secrets in GitHub (Settings -> Secrets and variables -> Actions):
+#   Variables: ALIKO_ACADEMY_DEPLOY = true, ALIKO_ACADEMY_PROJECT_ID = <firebase project id>
+#   Secret:    FIREBASE_SERVICE_ACCOUNT  (service account JSON with Hosting + Rules admin)
+# Until ALIKO_ACADEMY_DEPLOY is set to true and the secret exists, the deploy
+# steps are skipped and only the build is verified.
 
 name: Deploy to Firebase Hosting
 
@@ -31,18 +31,18 @@ jobs:
       - run: npm ci && npm run build
 
       - name: Deploy to Firebase Hosting
-        if: ${{ secrets.FIREBASE_PROJECT_ID != '' && secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        if: ${{ vars.ALIKO_ACADEMY_DEPLOY == 'true' && vars.ALIKO_ACADEMY_PROJECT_ID != '' }}
         uses: FirebaseExtended/action-hosting-deploy@v0.11.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          projectId: ${{ vars.ALIKO_ACADEMY_PROJECT_ID }}
 
       - name: Deploy Firestore and Storage rules
-        if: ${{ secrets.FIREBASE_PROJECT_ID != '' && secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        if: ${{ vars.ALIKO_ACADEMY_DEPLOY == 'true' && vars.ALIKO_ACADEMY_PROJECT_ID != '' }}
         uses: w9jds/firebase-action@v16.0.1
         with:
-          args: deploy --only firestore:rules,firestore:indexes,storage --project ${{ secrets.FIREBASE_PROJECT_ID }} --non-interactive
+          args: deploy --only firestore:rules,firestore:indexes,storage --project ${{ vars.ALIKO_ACADEMY_PROJECT_ID }} --non-interactive
         env:
           GCP_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
